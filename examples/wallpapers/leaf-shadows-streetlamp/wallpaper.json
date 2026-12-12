@@ -1,0 +1,7 @@
+{
+  "name": "Leaf Shadows Streetlamp",
+  "type": "metal",
+  "source": "leaf-shadows-streetlamp.metal",
+  "renderScale": 0.5,
+  "pixelated": true
+}
