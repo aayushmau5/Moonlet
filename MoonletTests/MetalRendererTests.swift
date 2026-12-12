@@ -186,6 +186,19 @@ struct MetalRendererTests {
         smooth.tearDown()
     }
 
+    @Test func drawsAtTheRequestedFrameRate() async throws {
+        let file = try ShaderFile(Shaders.solid(0, 0, 1))
+        defer { file.remove() }
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let renderer = MetalRenderer(sourceURL: file.url, device: device, frameRate: 15, watchesSource: false)
+        try await renderer.load()
+
+        let view = try #require(renderer.attach(to: laptop) as? MTKView)
+
+        #expect(view.preferredFramesPerSecond == 15)
+        renderer.tearDown()
+    }
+
     @Test func rendersAtTheRequestedScale() async throws {
         let file = try ShaderFile(Shaders.solid(0, 0, 1))
         defer { file.remove() }

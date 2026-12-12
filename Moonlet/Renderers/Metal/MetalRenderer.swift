@@ -5,7 +5,7 @@ import MetalKit
 @MainActor
 final class MetalRenderer: NSObject, WallpaperRenderer {
     static let pixelFormat: MTLPixelFormat = .bgra8Unorm
-    static let framesPerSecond = 30
+    nonisolated static let framesPerSecond = 30
 
     var onProblem: ((String?) -> Void)?
     private(set) var pipeline: MTLRenderPipelineState?
@@ -18,6 +18,7 @@ final class MetalRenderer: NSObject, WallpaperRenderer {
     private let renderScale: Double
     private let imageURL: URL?
     private let pixelated: Bool
+    private let frameRate: Int
     private var loadedSource: String?
     private var loadedImageDate: Date?
     private var views: [CGDirectDisplayID: MTKView] = [:]
@@ -41,6 +42,7 @@ final class MetalRenderer: NSObject, WallpaperRenderer {
         renderScale: Double = 1,
         imageURL: URL? = nil,
         pixelated: Bool = false,
+        frameRate: Int = MetalRenderer.framesPerSecond,
         watchesSource: Bool = true
     ) {
         self.sourceURL = sourceURL
@@ -48,6 +50,7 @@ final class MetalRenderer: NSObject, WallpaperRenderer {
         self.renderScale = renderScale
         self.imageURL = imageURL
         self.pixelated = pixelated
+        self.frameRate = frameRate
         self.commandQueue = device.makeCommandQueue()
         self.watchesSource = watchesSource
         super.init()
@@ -124,7 +127,7 @@ final class MetalRenderer: NSObject, WallpaperRenderer {
         view.colorPixelFormat = Self.pixelFormat
         view.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         view.framebufferOnly = true
-        view.preferredFramesPerSecond = Self.framesPerSecond
+        view.preferredFramesPerSecond = frameRate
         view.enableSetNeedsDisplay = false
         view.isPaused = !isPlaying || pausedDisplays.contains(display.id)
         view.delegate = self

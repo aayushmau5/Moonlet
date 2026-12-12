@@ -13,6 +13,7 @@ private struct RawManifest: Decodable {
     let renderScale: Double?
     let image: String?
     let pixelated: Bool?
+    let frameRate: Double?
 }
 
 enum WallpaperManifestParser {
@@ -62,6 +63,13 @@ enum WallpaperManifestParser {
         if pixelated && kind != .metal {
             throw ManifestProblem(message: #""pixelated" only works for metal wallpapers"#)
         }
+        if raw.frameRate != nil && kind != .metal {
+            throw ManifestProblem(message: #""frameRate" only works for metal wallpapers"#)
+        }
+        let frameRate = raw.frameRate ?? Double(MetalRenderer.framesPerSecond)
+        guard frameRate.rounded() == frameRate, (1...Double(MetalRenderer.framesPerSecond)).contains(frameRate) else {
+            throw ManifestProblem(message: #""frameRate" must be a whole number from 1 to \#(MetalRenderer.framesPerSecond)"#)
+        }
 
         return Wallpaper(
             id: folder.lastPathComponent,
@@ -73,7 +81,8 @@ enum WallpaperManifestParser {
             folder: folder,
             renderScale: renderScale,
             image: image,
-            pixelated: pixelated
+            pixelated: pixelated,
+            frameRate: Int(frameRate)
         )
     }
 

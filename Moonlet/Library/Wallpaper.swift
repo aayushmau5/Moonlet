@@ -27,6 +27,7 @@ struct Wallpaper: Identifiable, Equatable, Sendable {
     var renderScale: Double = 1
     var image: URL?
     var pixelated = false
+    var frameRate = MetalRenderer.framesPerSecond
 
     var location: String {
         "wallpapers/\(id)"
@@ -41,6 +42,7 @@ struct Wallpaper: Identifiable, Equatable, Sendable {
             && renderScale == other.renderScale
             && image == other.image
             && pixelated == other.pixelated
+            && frameRate == other.frameRate
     }
 }
 

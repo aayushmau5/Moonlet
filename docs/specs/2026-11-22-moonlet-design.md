@@ -160,6 +160,7 @@ wallpaper's ID. Each folder has a `wallpaper.json`:
 | `volume` | no | 0 to 1, default 1. Scales the soundtrack against the master volume. |
 | `renderScale` | no | 0.25 to 1, default 1. Metal wallpapers render at this fraction of the screen's resolution and are scaled up, which cuts GPU work and memory for soft or heavy shaders. Ignored by video and web wallpapers. |
 | `pixelated` | no | Metal only. `true` upscales a reduced `renderScale` with nearest-neighbor sampling instead of smoothing, so dithered and pixel-art shaders stay crisp. Use it with a `renderScale` of 0.5 or 0.25. Default `false`. |
+| `frameRate` | no | Metal only. A whole number from 1 to 30, default 30. Frames drawn per second. Slow, gentle shaders look the same at 15 or 20 and cost proportionally less GPU time and battery. |
 | `image` | no | Metal only. A `.png`, `.jpg`, or `.heic` file in the folder that the shader can sample. See section 5.2. |
 
 Supported files:

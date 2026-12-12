@@ -136,6 +136,24 @@ struct WallpaperManifestTests {
         #expect(try !WallpaperManifestParser.parse(folder: plain).get().pixelated)
     }
 
+    @Test func readsAnOptionalFrameRate() throws {
+        let library = try TestLibraryFolder()
+        defer { library.remove() }
+        let slow = try library.addWallpaper(
+            "meadow",
+            manifest: #"{ "name": "Meadow", "type": "metal", "source": "m.metal", "frameRate": 15 }"#,
+            files: ["m.metal"]
+        )
+        let plain = try library.addWallpaper(
+            "aurora",
+            manifest: #"{ "name": "Aurora", "type": "metal", "source": "a.metal" }"#,
+            files: ["a.metal"]
+        )
+
+        #expect(try WallpaperManifestParser.parse(folder: slow).get().frameRate == 15)
+        #expect(try WallpaperManifestParser.parse(folder: plain).get().frameRate == 30)
+    }
+
     static let invalidCases: [InvalidManifestCase] = [
         .init(label: "no manifest", manifest: nil, files: [], expectedMessage: "Missing wallpaper.json"),
         .init(label: "bad JSON", manifest: "{ name: ", files: [], expectedMessage: "not valid JSON"),
@@ -156,6 +174,10 @@ struct WallpaperManifestTests {
         .init(label: "image on video", manifest: #"{ "name": "A", "type": "video", "source": "a.mp4", "image": "a.png" }"#, files: ["a.mp4", "a.png"], expectedMessage: #""image" only works for metal"#),
         .init(label: "image not found", manifest: #"{ "name": "A", "type": "metal", "source": "a.metal", "image": "a.png" }"#, files: ["a.metal"], expectedMessage: #"Image file "a.png" not found"#),
         .init(label: "image not a picture", manifest: #"{ "name": "A", "type": "metal", "source": "a.metal", "image": "a.txt" }"#, files: ["a.metal", "a.txt"], expectedMessage: "png, jpg, or heic"),
+        .init(label: "frame rate on video", manifest: #"{ "name": "A", "type": "video", "source": "a.mp4", "frameRate": 15 }"#, files: ["a.mp4"], expectedMessage: #""frameRate" only works for metal"#),
+        .init(label: "frame rate too high", manifest: #"{ "name": "A", "type": "metal", "source": "a.metal", "frameRate": 60 }"#, files: ["a.metal"], expectedMessage: #""frameRate" must be a whole number from 1 to 30"#),
+        .init(label: "frame rate zero", manifest: #"{ "name": "A", "type": "metal", "source": "a.metal", "frameRate": 0 }"#, files: ["a.metal"], expectedMessage: #""frameRate" must be a whole number from 1 to 30"#),
+        .init(label: "frame rate fraction", manifest: #"{ "name": "A", "type": "metal", "source": "a.metal", "frameRate": 12.5 }"#, files: ["a.metal"], expectedMessage: #""frameRate" must be a whole number from 1 to 30"#),
         .init(label: "pixelated on video", manifest: #"{ "name": "A", "type": "video", "source": "a.mp4", "pixelated": true }"#, files: ["a.mp4"], expectedMessage: #""pixelated" only works for metal"#),
         .init(label: "volume wrong type", manifest: #"{ "name": "A", "type": "video", "source": "a.mp4", "volume": "loud" }"#, files: ["a.mp4"], expectedMessage: #""volume" has the wrong type"#),
     ]

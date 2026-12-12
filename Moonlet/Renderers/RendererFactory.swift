@@ -18,7 +18,8 @@ enum RendererFactory {
                 device: device,
                 renderScale: wallpaper.renderScale,
                 imageURL: wallpaper.image,
-                pixelated: wallpaper.pixelated
+                pixelated: wallpaper.pixelated,
+                frameRate: wallpaper.frameRate
             )
         case (.web, let source):
             return WebRenderer(source: source, folder: wallpaper.folder)
