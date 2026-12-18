@@ -1,0 +1,9 @@
+{
+  "name": "Snowfall Dark",
+  "type": "metal",
+  "source": "snowfall-dark.metal",
+  "image": "pines.jpg",
+  "renderScale": 0.25,
+  "pixelated": true,
+  "frameRate": 20
+}
